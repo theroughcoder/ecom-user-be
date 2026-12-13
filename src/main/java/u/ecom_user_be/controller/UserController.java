@@ -9,6 +9,7 @@ import u.ecom_user_be.dto.request.ProfileUpdateRequest;
 import u.ecom_user_be.dto.request.SignInRequest;
 import u.ecom_user_be.dto.request.SignUpRequest;
 import u.ecom_user_be.dto.request.UserUpdateRequest;
+import u.ecom_user_be.dto.response.UserNameResponse;
 import u.ecom_user_be.dto.response.UserResponse;
 import u.ecom_user_be.service.UserService;
 
@@ -39,6 +40,19 @@ public class UserController {
     @GetMapping
     public ResponseEntity<List<UserResponse>> getAllUsers() {
         return ResponseEntity.ok(userService.getAllUsers());
+    }
+
+    // Returns only a number, so dashboards don't need to download every user to count them.
+    @GetMapping("/count")
+    public ResponseEntity<Long> countUsers() {
+        return ResponseEntity.ok(userService.countUsers());
+    }
+
+    // Email -> display name only, for services that store a user's email (e.g. orders).
+    // POST so the email list travels in the body, not in URLs and access logs.
+    @PostMapping("/names")
+    public ResponseEntity<List<UserNameResponse>> getNamesByEmail(@RequestBody List<String> emails) {
+        return ResponseEntity.ok(userService.getNamesByEmail(emails));
     }
 
     @GetMapping("/{userId}")

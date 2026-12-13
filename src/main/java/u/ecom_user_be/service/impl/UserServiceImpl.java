@@ -12,6 +12,7 @@ import u.ecom_user_be.dto.request.ProfileUpdateRequest;
 import u.ecom_user_be.dto.request.SignInRequest;
 import u.ecom_user_be.dto.request.SignUpRequest;
 import u.ecom_user_be.dto.request.UserUpdateRequest;
+import u.ecom_user_be.dto.response.UserNameResponse;
 import u.ecom_user_be.dto.response.UserResponse;
 import u.ecom_user_be.entity.User;
 import u.ecom_user_be.repository.UserRepository;
@@ -118,6 +119,28 @@ public class UserServiceImpl implements UserService {
         return userRepository.findAll().stream()
                 .map(UserResponse::from)
                 .toList();
+    }
+
+    @Override
+    public long countUsers() {
+        return userRepository.count();
+    }
+
+    @Override
+    public List<UserNameResponse> getNamesByEmail(List<String> emails) {
+        if (emails == null || emails.isEmpty()) {
+            return List.of();
+        }
+        return userRepository.findByEmailIn(emails).stream()
+                .map(u -> new UserNameResponse(u.getEmail(), displayName(u)))
+                .toList();
+    }
+
+    private static String displayName(User u) {
+        String first = u.getFirstName() != null ? u.getFirstName() : "";
+        String last = u.getLastName() != null ? u.getLastName() : "";
+        String name = (first + " " + last).trim();
+        return name.isEmpty() ? u.getEmail() : name;
     }
 
     @Override
