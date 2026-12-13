@@ -61,10 +61,9 @@ From an IDE: stop the container, set the variables above with `localhost` addres
 
 - **Roles aren't in the token.** `User` has a `role` (`USER` / `ADMIN`), but
   `AuthUser.getAuthorities()` returns an empty list, so no service can tell an admin from a customer.
-  Admin endpoints across the platform only check that the caller is logged in.
-- **The admin menu won't appear.** The frontend checks `userInfo.isAdmin`, but the sign-in response
-  sends `role` instead. Adding the role to both the token and the sign-in response would fix this
-  and the point above.
+  Admin endpoints across the platform only check that the caller is logged in. The sign-in response
+  does include `role`, and the frontend uses it to show the admin menu, but that only hides links in
+  the UI: it doesn't secure anything. Putting the role in the token would.
 - User management endpoints (`GET/PUT/DELETE /api/users/{id}`, `GET /api/users`) are open to any
   logged-in user, for the same reason.
 - **`/profileupdate` trusts the `id` in the request body.** Any logged-in user can change another
